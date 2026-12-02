@@ -16,6 +16,8 @@
 | `Observables.Mqtt.MQTTnet4` | MQTTnet 4.3.7.1207 或更新的 4.x 版本，支持 `netstandard2.0` |
 | `Observables.Mqtt.MQTTnet5` | MQTTnet 5.2.0.1603 或更新的 5.x 版本，要求 .NET 8 或更高 |
 
+从 1.0.0 起，MQTTnet 4 适配包进入维护模式，继续接受安全和正确性修复。后续 MQTT 5 专属功能将在 MQTTnet 5 适配包上开发。
+
 ## 从 0.4.x 升级
 
 1. 按应用使用的 MQTTnet 主版本选适配包。适配包和反应式包使用相同的 Observables 版本。

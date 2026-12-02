@@ -16,6 +16,8 @@ Both reactive packages depend on the shared runtime package, **Observables.Mqtt*
 | `Observables.Mqtt.MQTTnet4` | MQTTnet 4.3.7.1207 or later in the 4.x line, including `netstandard2.0` applications |
 | `Observables.Mqtt.MQTTnet5` | MQTTnet 5.2.0.1603 or later in the 5.x line, on .NET 8 or later |
 
+From 1.0.0, the MQTTnet 4 adapter is in maintenance mode. It continues to receive security and correctness fixes. Future MQTT 5-specific features will target the MQTTnet 5 adapter.
+
 ## Upgrade from 0.4.x
 
 1. Choose the adapter for the version of MQTTnet that your application uses. Match the Observables versions of the adapter and the reactive package.
