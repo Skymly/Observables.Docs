@@ -9,24 +9,20 @@
 | `Observables.Mqtt.R3` | R3 `Observable<T>`；发布为 `Observable<Unit>` |
 | `Observables.Mqtt.Reactive` | `IObservable<T>`、`IObservable<Unit>` |
 
-两包均含后端中立的 **Observables.Mqtt** 运行时（`MqttService`）及对应 Roslyn 分析器。`MqttObservable` 这层 R3 桥接只随 `.R3` 包发布；`.Reactive` 包装的是它自己的 System.Reactive 适配器。
+两个反应式包依赖单独的中立运行时包 **Observables.Mqtt**。请为选定的反应式包搭配一个适配包。
 
-自 **`0.1.1`** 起，两包已发布至 [nuget.org](https://www.nuget.org/packages/Observables.Mqtt.R3)（与 Events/RestAPI/SignalR 相同）。
+| 适配包 | 对应的应用环境 |
+|--------|----------------|
+| `Observables.Mqtt.MQTTnet4` | MQTTnet 4.3.7.1207 或更新的 4.x 版本，支持 `netstandard2.0` |
+| `Observables.Mqtt.MQTTnet5` | MQTTnet 5.2.0.1603 或更新的 5.x 版本，要求 .NET 8 或更高 |
 
-应用侧还需引用 [MQTTnet](https://www.nuget.org/packages/MQTTnet) **4.3.7.1207**（4.x 线）以及 **R3** 或 **System.Reactive**。请与元包使用**相同主版本**，在 Observables 明确支持之前**不要**与 **MQTTnet 5.x** 混用。
+## 从 0.4.x 升级
 
-## 为何使用 MQTTnet 4.x（而非 5.x）
+1. 按应用使用的 MQTTnet 主版本选适配包。适配包和反应式包使用相同的 Observables 版本。
+2. 导入 `Observables.Mqtt.MQTTnet4` 或 `Observables.Mqtt.MQTTnet5`，把 `MqttNetTransport.Wrap(client)` 的返回值传给 `MqttService.For<T>()`、具名客户端的 `RegisterClient()` 以及直接调用的桥接方法。
+3. 重新构建应用以生成代理。应用继续管理 MQTT 客户端的连接和释放。
 
-Observables.Mqtt 基于 **[MQTTnet 4.3.7.1207](https://www.nuget.org/packages/MQTTnet/4.3.7.1207)** 构建与测试。此处指 NuGet 包 **`MQTTnet` 的主版本**，与 **MQTT 线协议**版本（3.1.1 / 5.0）不是同一概念。
-
-| 原因 | 说明 |
-|------|------|
-| **目标框架** | `Observables.Mqtt.R3` / `.Reactive` 含 **`netstandard2.0`** 构建。[MQTTnet 5](https://github.com/dotnet/MQTTnet/wiki/Upgrading-guide) 仅支持 **.NET 8+**，不再提供 netstandard。 |
-| **公共 API 一致** | 运行时使用 4.x 的 `IMqttClient`、`MqttFactory`、`ApplicationMessageReceivedAsync` 等。MQTTnet 5 移除部分接口、拆分工厂类并调整事件模型，迁移会打破 `MqttService.For<T>` 等现有 API。 |
-| **功能范围** | 首版只做 **发布 / 订阅**（3.1.1 时代即有的 pub/sub）。MQTT 5 专有特性（请求-响应、User Properties、Reason Code）及 MQTTnet 5 升级列为 Observables **后续 follow-up**。 |
-| **Broker 兼容** | MQTTnet 4 连接时默认多为 **MQTT 3.1.1**；多数 Broker 仍支持。协议版本可在应用侧 `ConnectAsync` 选项中配置。Observables 当前不依赖 MQTT 5 专有线协议能力。 |
-
-Observables 支持 MQTTnet 5 时会在发布说明与本页更新。在此之前请固定 **4.3.7.1207**（或与元包传递依赖一致的其它 **4.x** 版本）。4.x 与 5.x 差异见 [MQTTnet 升级指南](https://github.com/dotnet/MQTTnet/wiki/Upgrading-guide)。
+下面的示例使用 MQTTnet 4 适配包。使用 MQTTnet 5 时，导入 `Observables.Mqtt.MQTTnet5`，移除 `MQTTnet.Client` 导入，并使用 `MqttClientFactory`。MQTT 线协议版本由应用的 MQTTnet 连接选项决定。
 
 ## 定义主题代理接口
 
@@ -34,7 +30,18 @@ Observables 支持 MQTTnet 5 时会在发布说明与本页更新。在此之前
 using Observables.Mqtt;
 using MQTTnet;
 using MQTTnet.Client;
+using Observables.Mqtt.MQTTnet4;
 using R3;
+
+using var client = new MqttFactory().CreateMqttClient();
+await client.ConnectAsync(
+    new MqttClientOptionsBuilder()
+        .WithTcpServer("broker.example.com", 1883)
+        .Build());
+
+var topics = MqttService.For<ISensorTopics>(MqttNetTransport.Wrap(client));
+using var sub = topics.Temperature.Subscribe(t => Console.WriteLine(t));
+await topics.Restart("device-42").FirstAsync();
 
 [Mqtt]
 public interface ISensorTopics
@@ -45,14 +52,6 @@ public interface ISensorTopics
     [MqttPublish("commands/{deviceId}/restart")]
     Observable<Unit> Restart(string deviceId);
 }
-
-var client = new MqttFactory().CreateMqttClient();
-await client.ConnectAsync(
-    new MqttClientOptionsBuilder()
-        .WithTcpServer("broker.example.com", 1883)
-        .Build());
-
-var topics = MqttService.For<ISensorTopics>(client);
 ```
 
 ### 边界特性
@@ -60,7 +59,7 @@ var topics = MqttService.For<ISensorTopics>(client);
 | 特性 | 成员 | 对应客户端 API |
 |------|------|----------------|
 | `[MqttPublish]` | 方法 | `PublishAsync` → `Observable<Unit>`（冷流，单次完成） |
-| `[MqttSubscribe]` | 属性 | `SubscribeAsync` + `ApplicationMessageReceived`（热流） |
+| `[MqttSubscribe]` | 属性 | `SubscribeAsync` + `MessageReceived` |
 
 主题模板中的 `{parameter}` 与方法参数绑定（`MqttTopic.Format`）。`+` / `#` 通配符保留在模板字面量中。订阅须为**无参属性**；发布须为**方法**。
 
@@ -68,7 +67,7 @@ var topics = MqttService.For<ISensorTopics>(client);
 
 ## 载荷序列化
 
-`MqttObservable` 与生成代理通过 **`MqttPayloadSerializers.Current`**（`IMqttPayloadSerializer`）反序列化订阅载荷。内置默认仅支持 **`byte[]`** 与 UTF-8 **`string`** — **Observables.Mqtt 不引用** System.Text.Json 等序列化库。
+生成代理优先使用 `MqttPayloadSerializers` 中的按类型注册，其余类型交给 `Current`。默认支持字节数组和 UTF-8 字符串，.NET 8 或更高版本上的复杂载荷使用 System.Text.Json。
 
 对 DTO（JSON、Protobuf 等），注册**按类型**的 serializer（推荐）或替换全局 fallback：
 
@@ -84,15 +83,23 @@ MqttPayloadSerializers.Register<int>(
 MqttPayloadSerializers.Current = myFallbackSerializer;
 ```
 
-后续可能提供可选 NuGet 适配包；运行时本身与具体序列化实现解耦。
+### 源生成 JSON
+
+在 .NET 8 或更高版本上，将载荷类型声明在 `JsonSerializerContext` 中，并在使用代理前注册对应的 `JsonTypeInfo<T>`。
+
+```csharp
+MqttPayloadSerializers.RegisterJson(TelemetryJsonContext.Default.TemperatureReading);
+```
+
+生成订阅和泛型载荷 API 共用该注册。关闭 JSON 反射后，未注册的 DTO 会报告缺少的类型。
 
 ## System.Reactive
 
-返回类型改为 `IObservable<T>`，引用 `Observables.Mqtt.Reactive`；入口仍为 `MqttService.For<T>(client)`。
+返回类型改为 `IObservable<T>`，引用 `Observables.Mqtt.Reactive`；入口仍为 `MqttService.For<T>(MqttNetTransport.Wrap(client))`。
 
 ## 诊断
 
-见 [诊断](diagnostics.md#mqtt-obs5001obs5006)。
+见 [诊断](diagnostics.md#obs5001)。
 
 ## 设计说明
 

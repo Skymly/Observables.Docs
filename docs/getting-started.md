@@ -90,17 +90,18 @@ See [Mqtt](mqtt.md).
 
 ```xml
 <PackageReference Include="Observables.Mqtt.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="MQTTnet" Version="4.3.7.1207" />
-<PackageReference Include="R3" Version="1.3.0" />
+<PackageReference Include="Observables.Mqtt.MQTTnet4" Version="%%OBS_VERSION%%" />
+<PackageReference Include="R3" Version="1.3.1" />
 ```
 
-Pin **MQTTnet 4.x** (not 5.x) — see [Mqtt — Why MQTTnet 4.x](mqtt.md#why-mqttnet-4-x-not-5-x).
+This example uses MQTTnet 4. Choose the adapter for your client's major version. [MQTT package guide](mqtt.md#packages)
 
 ```csharp
 using Observables.Mqtt;
+using Observables.Mqtt.MQTTnet4;
 using R3;
 
-var topics = MqttService.For<IMyTopics>(mqttClient);
+var topics = MqttService.For<IMyTopics>(MqttNetTransport.Wrap(mqttClient));
 ```
 
 ### WebSocket (R3)

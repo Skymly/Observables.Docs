@@ -4,25 +4,28 @@ Observables 源生成器与共享分析器在编译期报告的诊断 ID（按�
 
 OBS*002 报告正在运行的生成器对应的消费者包：`Observables.<Feature>.R3` 或 `Observables.<Feature>.Reactive`。
 
-## 共享（OBS0001、OBS0002、OBS*007）
+## 共享（OBS0001–OBS0003、OBS*007）
 
 | ID | 级别 | 场景 |
 |----|------|------|
-| <span id="obs0001">**OBS0001**</span> | 错误 | 同一功能域同时引用 Observables `.R3` 与 `.Reactive` 包（不计独立 `R3` 程序集） |
+| <span id="obs0001">**OBS0001**</span> | 错误 | 同一功能域引用了多个 Observables 后端包 |
 | <span id="obs0002">**OBS0002**</span> | 错误 | 带标记的代理接口是开放泛型 |
-| <span id="obs3007">**OBS3007**</span> | 警告 | 空 `[RestApi]` 接口（RestAPI） |
+| <span id="obs0003">**OBS0003**</span> | 错误 | 带标记的代理接口包含抽象泛型方法 |
+| [**OBS3007**](#obs3007) | 警告 | 空 `[RestApi]` 接口（RestAPI） |
 | <span id="obs4007">**OBS4007**</span> | 警告 | 空 `[Hub]` 接口（SignalR） |
 | <span id="obs5007">**OBS5007**</span> | 警告 | 空 `[Mqtt]` 接口 |
 | <span id="obs6007">**OBS6007**</span> | 警告 | 空 `[WebSocket]` 接口 |
-| <span id="obs7007">**OBS7007**</span> | 警告 | 空 `[Grpc]` 接口 |
-| <span id="obs8007">**OBS8007**</span> | 警告 | 空 `[Sse]` 接口 |
-| <span id="obs9007">**OBS9007**</span> | 警告 | 空 `[Nats]` 接口 |
-| <span id="obs10007">**OBS10007**</span> | 警告 | 空 `[Postgres]` 接口 |
-| <span id="obs11007">**OBS11007**</span> | 警告 | 空 `[Redis]` 接口 |
+| [**OBS7007**](#obs7007) | 警告 | 空 `[Grpc]` 接口 |
+| [**OBS8007**](#obs8007) | 警告 | 空 `[Sse]` 接口 |
+| [**OBS9007**](#obs9007) | 警告 | 空 `[Nats]` 接口 |
+| [**OBS10007**](#obs10007) | 警告 | 空 `[Postgres]` 接口 |
+| [**OBS11007**](#obs11007) | 警告 | 空 `[Redis]` 接口 |
 
 类别：`Observables` / 各域分析器。
 
-## Events（OBS2001–OBS2005）
+<span id="events-obs2001–obs2005"></span>
+
+## Events（OBS2001–OBS2006）
 
 | ID | 级别 | 场景 |
 |----|------|------|
@@ -31,10 +34,13 @@ OBS*002 报告正在运行的生成器对应的消费者包：`Observables.<Feat
 | <span id="obs2003">**OBS2003**</span> | 警告 | **RoutedEvents()** — 不支持的路由事件委托 |
 | <span id="obs2004">**OBS2004**</span> | 警告 | **RoutedEventHandlers()** — 不支持的路由处理器委托 |
 | <span id="obs2005">**OBS2005**</span> | 错误 | Events 源生成器发生意外内部错误 |
+| <span id="obs2006">**OBS2006**</span> | 警告 | 隐藏或继承的同名事件使用了不兼容的委托签名 |
 
 类别：`Observables.Events`。
 
-## RestAPI（OBS3001–OBS3008、OBS3007）
+<span id="restapi-obs3001–obs3008、obs3007"></span>
+
+## RestAPI（OBS3001–OBS3010）
 
 | ID | 级别 | 场景 |
 |----|------|------|
@@ -46,6 +52,8 @@ OBS*002 报告正在运行的生成器对应的消费者包：`Observables.<Feat
 | <span id="obs3006">**OBS3006**</span> | 错误 | RestAPI 源生成器发生意外内部错误 |
 | <span id="obs3007">**OBS3007**</span> | 警告 | 空 `[RestApi]` 接口（分析器） |
 | <span id="obs3008">**OBS3008**</span> | 错误 | 同一方法声明了多个 `[Body]` 参数 |
+| <span id="obs3009">**OBS3009**</span> | 错误 | 同一方法声明了多个 HTTP 方法特性 |
+| <span id="obs3010">**OBS3010**</span> | 错误 | 同一方法同时声明 `[Multipart]` 和 `[Body]` 参数 |
 
 类别：`Observables.RestAPI`。
 

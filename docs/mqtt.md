@@ -9,24 +9,20 @@ Declarative **MQTT client** topic interfaces with compile-time proxy generation.
 | `Observables.Mqtt.R3` | R3 `Observable<T>`; publish → `Observable<Unit>` |
 | `Observables.Mqtt.Reactive` | `IObservable<T>`, `IObservable<Unit>` |
 
-Both include the backend-neutral **Observables.Mqtt** runtime (`MqttService`) and the matching Roslyn analyzer. The `MqttObservable` R3 bridges ship only in the `.R3` package; the `.Reactive` package carries its System.Reactive adapter instead.
+Both reactive packages depend on the shared runtime package, **Observables.Mqtt**. Install one adapter alongside your reactive package.
 
-Both packages ship on [nuget.org](https://www.nuget.org/packages/Observables.Mqtt.R3) from **`0.1.1`** (same model as Events/RestAPI/SignalR).
+| Adapter | Install when your application uses |
+|---------|------------------------------------|
+| `Observables.Mqtt.MQTTnet4` | MQTTnet 4.3.7.1207 or later in the 4.x line, including `netstandard2.0` applications |
+| `Observables.Mqtt.MQTTnet5` | MQTTnet 5.2.0.1603 or later in the 5.x line, on .NET 8 or later |
 
-Also reference [MQTTnet](https://www.nuget.org/packages/MQTTnet) **4.3.7.1207** (4.x line) and **R3** or **System.Reactive** in your app. Use the **same major version** as the meta-package — do not mix **MQTTnet 5.x** with `Observables.Mqtt` until a future release documents support.
+## Upgrade from 0.4.x
 
-## Why MQTTnet 4.x (not 5.x)
+1. Choose the adapter for the version of MQTTnet that your application uses. Match the Observables versions of the adapter and the reactive package.
+2. Import the adapter namespace, either `Observables.Mqtt.MQTTnet4` or `Observables.Mqtt.MQTTnet5`. Pass `MqttNetTransport.Wrap(client)` to `MqttService.For<T>()`, to `RegisterClient()` for named clients, and to any direct bridge calls.
+3. Rebuild the application to regenerate the proxy. The application still controls client connection and disposal.
 
-Observables.Mqtt is built and tested against **[MQTTnet 4.3.7.1207](https://www.nuget.org/packages/MQTTnet/4.3.7.1207)**. This is the **library** major version (NuGet package `MQTTnet`), not the same thing as the **MQTT wire protocol** version (3.1.1 vs 5.0).
-
-| Reason | Explanation |
-|--------|-------------|
-| **Target frameworks** | `Observables.Mqtt.R3` / `.Reactive` include a `netstandard2.0` build. [MQTTnet 5](https://github.com/dotnet/MQTTnet/wiki/Upgrading-guide) targets **.NET 8+ only** and drops netstandard. |
-| **Public API alignment** | The runtime uses 4.x types such as `IMqttClient`, `MqttFactory`, and `ApplicationMessageReceivedAsync`. MQTTnet 5 removes several interfaces, splits `MqttClientFactory` / `MqttServerFactory`, and changes event patterns — a breaking migration for `MqttService.For<T>`. |
-| **Feature scope** | The first release maps **publish / subscribe** only (MQTT 3.1.1-style pub/sub). MQTT-5-only features (request/response, user properties, reason codes) and a MQTTnet 5 upgrade are **follow-up** work in the Observables repo. |
-| **Broker compatibility** | MQTTnet 4 typically negotiates **MQTT 3.1.1** by default. Most brokers still support that; you can configure protocol version in your own `ConnectAsync` options when the broker requires it. Observables does not depend on MQTT-5-only wire features today. |
-
-When Observables adds MQTTnet 5 support, it will be called out in release notes and this page. Until then, pin **4.3.7.1207** (or another **4.x** version compatible with your app, matching the transitive dependency from the meta-package). See the [MQTTnet upgrading guide](https://github.com/dotnet/MQTTnet/wiki/Upgrading-guide) for differences between 4.x and 5.x.
+The example uses the MQTTnet 4 adapter. For MQTTnet 5, import `Observables.Mqtt.MQTTnet5`, remove the `MQTTnet.Client` import, and use `MqttClientFactory`. Your MQTTnet connection options select the MQTT wire protocol version.
 
 ## Define a topic proxy
 
@@ -34,7 +30,20 @@ When Observables adds MQTTnet 5 support, it will be called out in release notes 
 using Observables.Mqtt;
 using MQTTnet;
 using MQTTnet.Client;
+using Observables.Mqtt.MQTTnet4;
 using R3;
+
+var factory = new MqttFactory();
+using var client = factory.CreateMqttClient();
+await client.ConnectAsync(
+    new MqttClientOptionsBuilder()
+        .WithTcpServer("broker.example.com", 1883)
+        .Build());
+
+var topics = MqttService.For<ISensorTopics>(MqttNetTransport.Wrap(client));
+
+using var sub = topics.Temperature.Subscribe(t => Console.WriteLine(t));
+await topics.Restart("device-42").FirstAsync();
 
 [Mqtt]
 public interface ISensorTopics
@@ -45,18 +54,6 @@ public interface ISensorTopics
     [MqttPublish("commands/{deviceId}/restart")]
     Observable<Unit> Restart(string deviceId);
 }
-
-var factory = new MqttFactory();
-var client = factory.CreateMqttClient();
-await client.ConnectAsync(
-    new MqttClientOptionsBuilder()
-        .WithTcpServer("broker.example.com", 1883)
-        .Build());
-
-var topics = MqttService.For<ISensorTopics>(client);
-
-using var sub = topics.Temperature.Subscribe(t => Console.WriteLine(t));
-await topics.Restart("device-42").FirstAsync();
 ```
 
 ### Boundary attributes
@@ -64,7 +61,7 @@ await topics.Restart("device-42").FirstAsync();
 | Attribute | Member | MQTT client API |
 |-----------|--------|-----------------|
 | `[MqttPublish]` | Method | `PublishAsync` → `Observable<Unit>` (cold, single completion) |
-| `[MqttSubscribe]` | Property | `SubscribeAsync` + `ApplicationMessageReceived` (hot stream) |
+| `[MqttSubscribe]` | Property | `SubscribeAsync` + `MessageReceived` |
 
 Topic templates use `{parameter}` placeholders bound to method parameters (`MqttTopic.Format`). MQTT `+` and `#` wildcards stay in the template literal. Subscribe members must be **parameterless properties**; publish members are **methods**.
 
@@ -72,7 +69,7 @@ Topic templates use `{parameter}` placeholders bound to method parameters (`Mqtt
 
 ## Payload serialization
 
-`MqttObservable` and generated proxies deserialize subscribe payloads through **`MqttPayloadSerializers.Current`** (`IMqttPayloadSerializer`). The built-in default supports **`byte[]`** and UTF-8 **`string`** only — Observables.Mqtt does **not** reference System.Text.Json or other serializers.
+Generated proxies deserialize payloads through the per-type registrations in `MqttPayloadSerializers`, then use `Current` for remaining types. The default passes through bytes and UTF-8 strings, and uses System.Text.Json on .NET 8 or later for complex payloads.
 
 For DTO types (JSON, Protobuf, etc.), register a **typed** serializer (preferred) or replace the global fallback:
 
@@ -88,15 +85,23 @@ MqttPayloadSerializers.Register<int>(
 MqttPayloadSerializers.Current = myFallbackSerializer;
 ```
 
-Future optional packages may ship ready-made adapters; the runtime stays serializer-agnostic.
+### Source-generated JSON
+
+On .NET 8 or later, declare the payload type in a `JsonSerializerContext` and register its `JsonTypeInfo<T>` before using the proxy.
+
+```csharp
+MqttPayloadSerializers.RegisterJson(TelemetryJsonContext.Default.TemperatureReading);
+```
+
+The registration applies to generated subscriptions and the typed payload APIs. When JSON reflection is disabled, unregistered DTOs raise an error that identifies the missing registration.
 
 ## System.Reactive
 
-Use `IObservable<T>` return types and `Observables.Mqtt.Reactive`; entry point remains `MqttService.For<T>(client)`.
+Use `IObservable<T>` return types and `Observables.Mqtt.Reactive`; entry point remains `MqttService.For<T>(MqttNetTransport.Wrap(client))`.
 
 ## Diagnostics
 
-See [Diagnostics](diagnostics.md#mqtt-obs5001obs5006).
+See [Diagnostics](diagnostics.md#obs5001).
 
 ## Design notes
 
