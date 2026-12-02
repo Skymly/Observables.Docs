@@ -4,14 +4,11 @@
     Syncs the Observables version referenced by this repository.
 
 .DESCRIPTION
-    Reads the current version from .vitepress/observables-version.ts (the
-    single source of truth; markdown pages use the %%OBS_VERSION%% token),
-    then rewrites every tracked file that still carries the old literal.
+    Updates the release variable in .vitepress/observables-version.ts.
+    VitePress uses this value for the %%OBS_VERSION%% token in markdown.
 
-    Used by two callers:
-    - Observables release.yml (sync-docs job) opens a bump PR after a stable
-      release is published.
-    - version-drift.yml verifies literals stay consistent.
+    The Observables release workflow uses this script to open a bump PR
+    after a stable release. The version drift workflow checks the result.
 
 .EXAMPLE
     pwsh scripts/sync-observables-version.ps1 -Version 0.5.0
@@ -29,35 +26,18 @@ if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
 }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-Push-Location $repoRoot
-try {
-    $sourceFile = '.vitepress/observables-version.ts'
-    $sourceText = [System.IO.File]::ReadAllText((Join-Path $repoRoot $sourceFile))
-    $current = [regex]::Match($sourceText, "observablesVersion\s*=\s*'([^']+)'").Groups[1].Value
-    if (-not $current) {
-        throw "Could not read observablesVersion from $sourceFile."
-    }
-
-    if ($current -eq $Version) {
-        Write-Host "Already at $Version; nothing to do."
-        return
-    }
-
-    $files = @(git grep -lF $current --)
-    if ($files.Count -eq 0) {
-        throw "No tracked files contain the current version '$current'."
-    }
-
-    $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
-    $escaped = [regex]::Escape($current)
-    foreach ($file in $files) {
-        $path = Join-Path $repoRoot $file
-        $text = [System.IO.File]::ReadAllText($path)
-        [System.IO.File]::WriteAllText($path, [regex]::Replace($text, $escaped, $Version), $utf8NoBom)
-        Write-Host "Updated $file"
-    }
-    Write-Host "Synced Observables version $current -> $Version ($($files.Count) file(s))."
+$sourceFile = Join-Path $repoRoot '.vitepress/observables-version.ts'
+$sourceText = [System.IO.File]::ReadAllText($sourceFile)
+$current = [regex]::Match($sourceText, "(?m)^export const observablesVersion\s*=\s*'([^']+)'").Groups[1]
+if (-not $current.Success) {
+    throw 'Could not read observablesVersion from .vitepress/observables-version.ts.'
 }
-finally {
-    Pop-Location
+
+if ($current.Value -eq $Version) {
+    Write-Host "Already at $Version; nothing to do."
+    return
 }
+
+$updated = $sourceText.Remove($current.Index, $current.Length).Insert($current.Index, $Version)
+[System.IO.File]::WriteAllText($sourceFile, $updated, [System.Text.UTF8Encoding]::new($false))
+Write-Host "Synced Observables version $($current.Value) -> $Version."
