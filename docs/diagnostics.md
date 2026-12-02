@@ -4,25 +4,28 @@ Compiler diagnostics emitted by Observables source generators and shared analyze
 
 OBS*002 reports the consumer package for the generator that is running: `Observables.<Feature>.R3` or `Observables.<Feature>.Reactive`.
 
-## Shared (OBS0001, OBS0002, OBS*007)
+## Shared (OBS0001–OBS0003, OBS*007)
 
 | ID | Severity | When |
 |----|----------|------|
-| <span id="obs0001">**OBS0001**</span> | Error | Both Observables `.R3` and `.Reactive` packages referenced for the same feature (not the standalone `R3` library) |
+| <span id="obs0001">**OBS0001**</span> | Error | Multiple Observables backend packages referenced for the same feature |
 | <span id="obs0002">**OBS0002**</span> | Error | Marked proxy interface is an open generic type |
-| <span id="obs3007">**OBS3007**</span> | Warning | Empty `[RestApi]` interface (RestAPI) |
+| <span id="obs0003">**OBS0003**</span> | Error | Marked proxy interface contains an abstract generic method |
+| [**OBS3007**](#obs3007) | Warning | Empty `[RestApi]` interface (RestAPI) |
 | <span id="obs4007">**OBS4007**</span> | Warning | Empty `[Hub]` interface (SignalR) |
 | <span id="obs5007">**OBS5007**</span> | Warning | Empty `[Mqtt]` interface |
 | <span id="obs6007">**OBS6007**</span> | Warning | Empty `[WebSocket]` interface |
-| <span id="obs7007">**OBS7007**</span> | Warning | Empty `[Grpc]` interface |
-| <span id="obs8007">**OBS8007**</span> | Warning | Empty `[Sse]` interface |
-| <span id="obs9007">**OBS9007**</span> | Warning | Empty `[Nats]` interface |
-| <span id="obs10007">**OBS10007**</span> | Warning | Empty `[Postgres]` interface |
-| <span id="obs11007">**OBS11007**</span> | Warning | Empty `[Redis]` interface |
+| [**OBS7007**](#obs7007) | Warning | Empty `[Grpc]` interface |
+| [**OBS8007**](#obs8007) | Warning | Empty `[Sse]` interface |
+| [**OBS9007**](#obs9007) | Warning | Empty `[Nats]` interface |
+| [**OBS10007**](#obs10007) | Warning | Empty `[Postgres]` interface |
+| [**OBS11007**](#obs11007) | Warning | Empty `[Redis]` interface |
 
 Category: `Observables` / per-domain analyzer.
 
-## Events (OBS2001–OBS2005)
+<span id="events-obs2001–obs2005"></span>
+
+## Events (OBS2001–OBS2006)
 
 | ID | Severity | When |
 |----|----------|------|
@@ -31,10 +34,13 @@ Category: `Observables` / per-domain analyzer.
 | <span id="obs2003">**OBS2003**</span> | Warning | **RoutedEvents()** — unsupported routed event delegate |
 | <span id="obs2004">**OBS2004**</span> | Warning | **RoutedEventHandlers()** — unsupported routed handler delegate |
 | <span id="obs2005">**OBS2005**</span> | Error | Unexpected internal failure in the Events source generator |
+| <span id="obs2006">**OBS2006**</span> | Warning | Hidden or inherited events with the same name have incompatible delegate signatures |
 
 Category: `Observables.Events`.
 
-## RestAPI (OBS3001–OBS3008, OBS3007)
+<span id="restapi-obs3001–obs3008-obs3007"></span>
+
+## RestAPI (OBS3001–OBS3010)
 
 | ID | Severity | When |
 |----|----------|------|
@@ -46,6 +52,8 @@ Category: `Observables.Events`.
 | <span id="obs3006">**OBS3006**</span> | Error | Unexpected internal failure in the RestAPI source generator |
 | <span id="obs3007">**OBS3007**</span> | Warning | Empty `[RestApi]` interface (analyzer) |
 | <span id="obs3008">**OBS3008**</span> | Error | More than one `[Body]` parameter on a method |
+| <span id="obs3009">**OBS3009**</span> | Error | More than one HTTP method attribute on a method |
+| <span id="obs3010">**OBS3010**</span> | Error | `[Multipart]` combined with a `[Body]` parameter |
 
 Category: `Observables.RestAPI`.
 
@@ -101,7 +109,7 @@ Category: `Observables.WebSocket`.
 | <span id="obs7001">**OBS7001**</span> | Warning | gRPC member missing boundary attribute |
 | <span id="obs7002">**OBS7002**</span> | Error | Observables.Grpc.R3 / Observables.Grpc.Reactive package not referenced |
 | <span id="obs7003">**OBS7003**</span> | Error | Unsupported return type on gRPC member |
-| <span id="obs7004">**OBS7004**</span> | Error | Member shape mismatch (e.g. wrong parameters for unary) |
+| <span id="obs7004">**OBS7004**</span> | Error | A gRPC method attribute is applied to a property or event |
 | <span id="obs7005">**OBS7005**</span> | Error | `IObservable<T>` without Observables.Grpc.Reactive package |
 | <span id="obs7006">**OBS7006**</span> | Error | Unsupported parameter combination or option |
 | <span id="obs7007">**OBS7007**</span> | Warning | Empty `[Grpc]` interface (analyzer) |

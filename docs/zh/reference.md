@@ -20,6 +20,9 @@
 | [Observables.SignalR.Reactive](https://www.nuget.org/packages/Observables.SignalR.Reactive/%%OBS_VERSION%%) | nuget.org |
 | [Observables.Mqtt.R3](https://www.nuget.org/packages/Observables.Mqtt.R3/%%OBS_VERSION%%) | nuget.org |
 | [Observables.Mqtt.Reactive](https://www.nuget.org/packages/Observables.Mqtt.Reactive/%%OBS_VERSION%%) | nuget.org |
+| [Observables.Mqtt](https://www.nuget.org/packages/Observables.Mqtt/%%OBS_VERSION%%) | nuget.org |
+| [Observables.Mqtt.MQTTnet4](https://www.nuget.org/packages/Observables.Mqtt.MQTTnet4/%%OBS_VERSION%%) | nuget.org |
+| [Observables.Mqtt.MQTTnet5](https://www.nuget.org/packages/Observables.Mqtt.MQTTnet5/%%OBS_VERSION%%) | nuget.org |
 | [Observables.WebSocket.R3](https://www.nuget.org/packages/Observables.WebSocket.R3/%%OBS_VERSION%%) | nuget.org |
 | [Observables.WebSocket.Reactive](https://www.nuget.org/packages/Observables.WebSocket.Reactive/%%OBS_VERSION%%) | nuget.org |
 | [Observables.Grpc.R3](https://www.nuget.org/packages/Observables.Grpc.R3/%%OBS_VERSION%%) | nuget.org |
@@ -57,4 +60,4 @@
 
 ## 诊断
 
-见 [诊断](diagnostics.md) 专页（Events `OBS2001`–`OBS2005`、RestAPI `OBS3001`–`OBS3006` + `OBS3007`、SignalR `OBS4001`–`OBS4008`、Mqtt `OBS5001`–`OBS5008`、WebSocket `OBS6001`–`OBS6008`、gRPC `OBS7001`–`OBS7009`、Sse `OBS8001`–`OBS8006` + `OBS8007`、Nats `OBS9001`–`OBS9008` + `OBS9007`、Postgres `OBS10001`–`OBS10008` + `OBS10007`、Redis `OBS11001`–`OBS11008` + `OBS11007`、共享 `OBS0001` / `OBS0002`）。
+各已发布规则的 ID、严重性和触发条件见[诊断表](diagnostics.md)。

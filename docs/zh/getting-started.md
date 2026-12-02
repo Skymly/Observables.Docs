@@ -32,13 +32,12 @@
 | `Observables.Redis.R3` | Redis Pub/Sub → R3 |
 | `Observables.Redis.Reactive` | 同上 → System.Reactive |
 
-预览版仅 **打 tag + 推 NuGet**，**不**创建 GitHub Release。请自行添加 `R3` 或 `System.Reactive`。
+预览版仅 **打 tag + 推 NuGet**，**不**创建 GitHub Release。NuGet 会还原所选后端对应的反应式运行时。MQTT 用户还需按客户端主版本选择适配包。见[完整包清单](reference.md)。
 
 ### Events（R3）
 
 ```xml
 <PackageReference Include="Observables.Events.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -55,7 +54,6 @@ source.Events().Click.Subscribe(_ => Console.WriteLine("Clicked"));
 
 ```xml
 <PackageReference Include="Observables.RestAPI.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -73,8 +71,6 @@ User reactive = await api.GetUserObservable(7).FirstAsync();
 
 ```xml
 <PackageReference Include="Observables.SignalR.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="8.0.8" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -90,17 +86,17 @@ var hub = HubService.For<IMyHub>(hubConnection);
 
 ```xml
 <PackageReference Include="Observables.Mqtt.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="MQTTnet" Version="4.3.7.1207" />
-<PackageReference Include="R3" Version="1.3.0" />
+<PackageReference Include="Observables.Mqtt.MQTTnet4" Version="%%OBS_VERSION%%" />
 ```
 
-请固定 **MQTTnet 4.x**（勿用 5.x），说明见 [Mqtt — 为何使用 MQTTnet 4.x](mqtt.md#为何使用-mqttnet-4x-而非-5x)。
+本例使用 MQTTnet 4。请按客户端主版本选择适配包。[MQTT 包指南](mqtt.md)
 
 ```csharp
 using Observables.Mqtt;
+using Observables.Mqtt.MQTTnet4;
 using R3;
 
-var topics = MqttService.For<IMyTopics>(mqttClient);
+var topics = MqttService.For<IMyTopics>(MqttNetTransport.Wrap(mqttClient));
 ```
 
 ### WebSocket（R3）
@@ -109,7 +105,6 @@ var topics = MqttService.For<IMyTopics>(mqttClient);
 
 ```xml
 <PackageReference Include="Observables.WebSocket.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -126,7 +121,6 @@ var hub = WebSocketService.For<IMyHub>(clientWebSocket);
 ```xml
 <PackageReference Include="Observables.Grpc.R3" Version="%%OBS_VERSION%%" />
 <PackageReference Include="Grpc.Net.Client" Version="2.67.0" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -144,7 +138,6 @@ var client = GrpcService.For<IMyService>(channel.CreateCallInvoker());
 
 ```xml
 <PackageReference Include="Observables.Sse.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -162,7 +155,6 @@ using var sub = feed.Prices.Subscribe(tick => Console.WriteLine(tick));
 ```xml
 <PackageReference Include="Observables.Nats.R3" Version="%%OBS_VERSION%%" />
 <PackageReference Include="NATS.Client.Core" Version="2.8.1" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -179,7 +171,6 @@ var hub = NatsService.For<IMyHub>(natsConnection);
 ```xml
 <PackageReference Include="Observables.Postgres.R3" Version="%%OBS_VERSION%%" />
 <PackageReference Include="Npgsql" Version="10.0.3" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -200,7 +191,6 @@ var hub = PostgresService.For<IMyHub>(connection);
 ```xml
 <PackageReference Include="Observables.Redis.R3" Version="%%OBS_VERSION%%" />
 <PackageReference Include="StackExchange.Redis" Version="2.8.41" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
