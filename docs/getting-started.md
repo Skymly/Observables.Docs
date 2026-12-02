@@ -32,13 +32,12 @@
 | `Observables.Redis.R3` | Redis Pub/Sub → R3 |
 | `Observables.Redis.Reactive` | Same → System.Reactive |
 
-Preview releases use **Git tag + NuGet only** (no GitHub Release). Always add the matching reactive runtime yourself (`R3` or `System.Reactive`).
+Preview releases use **Git tag + NuGet only** (no GitHub Release). NuGet restores the reactive runtime for your chosen backend. MQTT users also choose an adapter for their client major version. See the [complete package list](reference.md).
 
 ### Events (R3)
 
 ```xml
 <PackageReference Include="Observables.Events.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -55,7 +54,6 @@ Routed UI events (Avalonia, etc.) are included in **Events**; enable with `<Obse
 
 ```xml
 <PackageReference Include="Observables.RestAPI.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -73,8 +71,6 @@ See [SignalR](signalr.md).
 
 ```xml
 <PackageReference Include="Observables.SignalR.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="8.0.8" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -91,7 +87,6 @@ See [Mqtt](mqtt.md).
 ```xml
 <PackageReference Include="Observables.Mqtt.R3" Version="%%OBS_VERSION%%" />
 <PackageReference Include="Observables.Mqtt.MQTTnet4" Version="%%OBS_VERSION%%" />
-<PackageReference Include="R3" Version="1.3.1" />
 ```
 
 This example uses MQTTnet 4. Choose the adapter for your client's major version. [MQTT package guide](mqtt.md#packages)
@@ -110,7 +105,6 @@ See [WebSocket](websocket.md).
 
 ```xml
 <PackageReference Include="Observables.WebSocket.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -127,7 +121,6 @@ See [gRPC](grpc.md).
 ```xml
 <PackageReference Include="Observables.Grpc.R3" Version="%%OBS_VERSION%%" />
 <PackageReference Include="Grpc.Net.Client" Version="2.67.0" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -145,7 +138,6 @@ See [Sse](sse.md).
 
 ```xml
 <PackageReference Include="Observables.Sse.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -163,7 +155,6 @@ See [Nats](nats.md).
 ```xml
 <PackageReference Include="Observables.Nats.R3" Version="%%OBS_VERSION%%" />
 <PackageReference Include="NATS.Client.Core" Version="2.8.1" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -180,7 +171,6 @@ See [Postgres](postgres.md).
 ```xml
 <PackageReference Include="Observables.Postgres.R3" Version="%%OBS_VERSION%%" />
 <PackageReference Include="Npgsql" Version="10.0.3" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
@@ -201,7 +191,6 @@ See [Redis](redis.md).
 ```xml
 <PackageReference Include="Observables.Redis.R3" Version="%%OBS_VERSION%%" />
 <PackageReference Include="StackExchange.Redis" Version="2.8.41" />
-<PackageReference Include="R3" Version="1.3.0" />
 ```
 
 ```csharp
