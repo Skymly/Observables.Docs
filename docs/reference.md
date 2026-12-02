@@ -38,6 +38,19 @@
 
 Also published to GitHub Packages (`https://nuget.pkg.github.com/Skymly/index.json`) when using org feed credentials.
 
+## Compatibility in 1.x
+
+The 1.0.0 release establishes four public contracts for consumers:
+
+| Contract | What you can rely on across 1.x |
+|----------|--------------------------------|
+| Runtime assemblies | Public types and members in the NuGet packages retain their compatibility. |
+| Generated proxies | Documented, supported interface shapes continue to generate working proxies. |
+| Package IDs | You can keep the same IDs in your package references when upgrading. |
+| Compiler diagnostics | A published diagnostic ID continues to identify the same condition. |
+
+Minor releases may add compatible APIs, supported interface shapes, packages and diagnostics. Patch releases may correct behavior to match the documented contract. Removing or renaming a public API, invalidating a supported interface shape, moving a package to another ID, or assigning an existing diagnostic ID a different meaning requires a new major release.
+
 ## Feature domains (generator repo)
 
 | Domain | R3 generator | Reactive generator | Notes |
