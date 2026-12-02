@@ -90,17 +90,18 @@ var hub = HubService.For<IMyHub>(hubConnection);
 
 ```xml
 <PackageReference Include="Observables.Mqtt.R3" Version="%%OBS_VERSION%%" />
-<PackageReference Include="MQTTnet" Version="4.3.7.1207" />
-<PackageReference Include="R3" Version="1.3.0" />
+<PackageReference Include="Observables.Mqtt.MQTTnet4" Version="%%OBS_VERSION%%" />
+<PackageReference Include="R3" Version="1.3.1" />
 ```
 
-请固定 **MQTTnet 4.x**（勿用 5.x），说明见 [Mqtt — 为何使用 MQTTnet 4.x](mqtt.md#为何使用-mqttnet-4x-而非-5x)。
+本例使用 MQTTnet 4。请按客户端主版本选择适配包。[MQTT 包指南](mqtt.md)
 
 ```csharp
 using Observables.Mqtt;
+using Observables.Mqtt.MQTTnet4;
 using R3;
 
-var topics = MqttService.For<IMyTopics>(mqttClient);
+var topics = MqttService.For<IMyTopics>(MqttNetTransport.Wrap(mqttClient));
 ```
 
 ### WebSocket（R3）
